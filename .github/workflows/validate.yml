@@ -1,0 +1,24 @@
+name: validate
+on:
+  push:
+  pull_request:
+jobs:
+  starter-deck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validator passes on the starter deck
+        run: python3 scripts/validate_dive.py assets/starter-deck.tsx
+      - name: Validator fails on a broken deck
+        run: |
+          printf 'import x from "react-dom";\nconst D = () => null;\nexport default D;\n' > /tmp/broken.tsx
+          if python3 scripts/validate_dive.py /tmp/broken.tsx; then
+            echo "validator failed to fail" && exit 1
+          fi
+      - name: Evals are valid JSON
+        run: |
+          python3 -m json.tool evals/evals.json > /dev/null
+          python3 -m json.tool evals/trigger-evals.json > /dev/null

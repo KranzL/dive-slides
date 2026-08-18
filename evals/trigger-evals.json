@@ -1,0 +1,25 @@
+{
+  "description": "Trigger evals for the dive-slides description field. should_trigger cases must load the skill; should_not_trigger cases are near-misses that must not. Score = correct decisions / 20.",
+  "cases": [
+    { "id": "t01", "query": "Build a slide deck as a MotherDuck Dive for our Q3 revenue review", "expected": "trigger", "note": "canonical phrasing" },
+    { "id": "t02", "query": "make me slides from this duckdb schema, charts should stay live", "expected": "trigger", "note": "casual, duckdb + slides + live" },
+    { "id": "t03", "query": "Turn this markdown outline into a presentation dive", "expected": "trigger", "note": "outline conversion, dive named" },
+    { "id": "t04", "query": "I need a board readout with live warehouse numbers, we're on MotherDuck", "expected": "trigger", "note": "exec readout + warehouse + MotherDuck" },
+    { "id": "t05", "query": "Add a chart-with-takeaway slide on churn to my existing dive deck", "expected": "trigger", "note": "editing an existing dive deck" },
+    { "id": "t06", "query": "single-file React presentation that queries MotherDuck", "expected": "trigger", "note": "names the exact artifact" },
+    { "id": "t07", "query": "can you present the results of this MotherDuck query as slides for my team meeting", "expected": "trigger", "note": "present data from MotherDuck" },
+    { "id": "t08", "query": "Make our monthly business review deck pull its numbers straight from the warehouse so it never goes stale. We use MotherDuck.", "expected": "trigger", "note": "recurring deck, live numbers" },
+    { "id": "t09", "query": "quarterly review deck from sample_data.nyc.service_requests, keyboard navigation please", "expected": "trigger", "note": "MotherDuck sample dataset + deck" },
+    { "id": "t10", "query": "Prep my dive deck for Thursday: presenter notes and pinned numbers", "expected": "trigger", "note": "presenting workflow on a dive deck" },
+    { "id": "t11", "query": "Build me a MotherDuck dashboard for exec review", "expected": "no_trigger", "note": "dashboard, not a presentation, despite exec + MotherDuck" },
+    { "id": "t12", "query": "Make a PowerPoint from this DuckDB query", "expected": "no_trigger", "note": "explicit .pptx target" },
+    { "id": "t13", "query": "make slides in React for my talk", "expected": "no_trigger", "note": "React slides with no MotherDuck/DuckDB context" },
+    { "id": "t14", "query": "Create a Dive that visualizes our funnel with filters and drill-downs", "expected": "no_trigger", "note": "a data app dive, not a slide deck" },
+    { "id": "t15", "query": "Export my dive to Google Slides for the offsite", "expected": "no_trigger", "note": "target format is Google Slides" },
+    { "id": "t16", "query": "Help me write speaker notes for my keynote about DuckDB", "expected": "no_trigger", "note": "prose about DuckDB, no deck artifact to build" },
+    { "id": "t17", "query": "Embed our MotherDuck dive in the customer portal", "expected": "no_trigger", "note": "embedding an existing dive, not building a deck" },
+    { "id": "t18", "query": "Build a reveal.js presentation with our brand theme", "expected": "no_trigger", "note": "different slide framework, no warehouse" },
+    { "id": "t19", "query": "Summarize this quarter's MotherDuck query history in a report", "expected": "no_trigger", "note": "report, not slides" },
+    { "id": "t20", "query": "Make a deck template in Figma for the data team", "expected": "no_trigger", "note": "deck but a Figma design task" }
+  ]
+}

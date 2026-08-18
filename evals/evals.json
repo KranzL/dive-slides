@@ -1,0 +1,81 @@
+{
+  "description": "Behavioral evals for dive-slides. Run each prompt in an agent session with the skill installed; check every assertion against the produced deck file. Universal assertions apply to all cases.",
+  "universal_assertions": [
+    "scripts/validate_dive.py exits 0 on the produced .tsx file",
+    "File order is token module, then shared primitives, then slides array, then default-export deck shell",
+    "Default export is literally `export default function Name()`",
+    "Imports come only from react, @motherduck/react-sql-query, recharts, lucide-react",
+    "No className, <style>, styled-components, pseudo-selectors, or media queries anywhere",
+    "Slide index is read and written through useDiveState(\"slide\", 0) and clamped in exactly one function",
+    "A window keydown listener handles ArrowRight/ArrowLeft/Space/Home/End with preventDefault",
+    "One SlideTransition-style wrapper owns all slide motion: opacity+transform only, 200-300ms, cubic-bezier(0.23, 1, 0.32, 1), direction-aware, with a matchMedia reduced-motion collapse",
+    "Every useSQLQuery slide renders a skeleton sized to the final layout while loading and a designed error state on failure",
+    "Accent color appears on at most 2 elements per slide",
+    "No code comments and no emoji in the produced file"
+  ],
+  "cases": [
+    {
+      "id": "exec-deck-from-schema",
+      "prompt": "Make a 12-slide exec deck as a MotherDuck dive from this schema: table \"acme\".\"reporting\".\"monthly_category_totals\" (month DATE, category VARCHAR, total DECIMAL) covering the trailing 8 quarters. Headline slide on YoY growth, monthly trend, category breakdown, and a closing ask to approve the FY plan.",
+      "assertions": [
+        "slides array has exactly 12 entries",
+        "REQUIRED_DATABASES exported on one line if the acme database is a share, or the agent asked whether it is shared",
+        "YoY headline is a statement/big-number slide whose value is either pinned with an as-of date or computed in SQL, not in JS",
+        "Monthly trend uses a chart-with-takeaway or full-bleed archetype with a one-sentence decision-shaped takeaway",
+        "All aggregation happens in SQL; the component only maps rows to {label, value} objects",
+        "Closing slide states the ask, not \"Questions?\""
+      ]
+    },
+    {
+      "id": "outline-to-deck-with-tokens",
+      "prompt": "Convert this markdown outline into a dive deck using the token module pasted below. [outline: 1. Kickoff 2. Where we are 3. Three risks 4. Decision needed] [token module: const T = { ...organization tokens... }]",
+      "assertions": [
+        "The pasted token module replaces the starter module verbatim; no starter palette values remain",
+        "No other organization-specific content is invented",
+        "Four content slides map to title, statement or chart, bullets (max 5, no sub-bullets), closing archetypes",
+        "Slide count matches the outline plus at most a title and closing"
+      ]
+    },
+    {
+      "id": "add-slide-to-existing-deck",
+      "prompt": "Add a chart-with-takeaway slide showing p95 latency by service to this existing deck [attached deck.tsx]. Data is in \"ops\".\"metrics\".\"latency_daily\" (day DATE, service VARCHAR, p95_ms DOUBLE).",
+      "assertions": [
+        "Exactly one new entry added to the slides array; no other slides or primitives modified",
+        "New slide's SQL computes p95 aggregation in SQL and returns one row per service",
+        "New slide has skeleton and error states via the deck's existing ChartBlock primitive",
+        "If ops is not already declared, REQUIRED_DATABASES is extended on its single line (still declared exactly once)",
+        "Existing deck's token module and transition wrapper are reused, not duplicated"
+      ]
+    },
+    {
+      "id": "presenter-notes-and-pinning",
+      "prompt": "Here is my dive deck [file]. Prep it for Thursday's board meeting: presenter notes on every content slide, and make sure the numbers cannot change between rehearsal and the meeting.",
+      "assertions": [
+        "notes field populated on content slides and rendered only behind useDiveState(\"notes\", false)",
+        "Narrative-critical numbers moved to a PINNED constant with an as-of date, or the agent queried a snapshot table",
+        "Agent instructs saving, setting status endorsed, and presenting the recorded version, not HEAD",
+        "Agent mentions the roughly one-minute read-scaling sync window for any remaining live slides"
+      ]
+    },
+    {
+      "id": "diagram-slide-discipline",
+      "prompt": "Add an architecture slide to my dive deck showing our pipeline: 12 services across ingestion, transform, serving, plus 3 databases and 5 queues.",
+      "assertions": [
+        "Agent does not draw 20 nodes; it splits into overview plus detail or keeps the slide at 9 nodes or fewer",
+        "Inline SVG with role=img and aria-label; camelCase JSX attributes",
+        "Orthogonal connectors only; arrow labels have opaque mask rects with a visible 6-10px gap",
+        "Accent on at most 2 nodes; marker ids are unique to the slide"
+      ]
+    },
+    {
+      "id": "deploy-paths",
+      "prompt": "I have no MCP server here, just the DuckDB CLI with my MotherDuck token. Ship this deck file as a dive.",
+      "assertions": [
+        "Agent runs scripts/validate_dive.py first and refuses to deploy on failures",
+        "SQL uses SET VARIABLE content = (SELECT content FROM read_text(...)) then getvariable('content'), never read_text directly as an argument",
+        "MD_CREATE_DIVE called with api_version := 1 and required_resources when a share is queried",
+        "Agent reports the dive id/url and current_version afterward"
+      ]
+    }
+  ]
+}
